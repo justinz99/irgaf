@@ -121,6 +121,7 @@ const state = {
   csel: null,
   loading: true,
   loadError: "",
+  libraryUnlocked: false,
 };
 
 async function storefrontRequest(query, variables = {}) {
@@ -493,11 +494,30 @@ function openModal(title, html, mount) {
   const f = $("#mBody").querySelector("input,select,button");
   f && f.focus();
 }
-function closeModal() {
+function closeModal(allowLockedLibraryDismissal = false) {
+  const librarySelected = $('.tab[data-tab="lib"]').getAttribute("aria-selected") === "true";
+  if (
+    librarySelected &&
+    !state.libraryUnlocked &&
+    !allowLockedLibraryDismissal
+  ) {
+    return;
+  }
   $("#overlay").hidden = true;
   lastFocus && lastFocus.focus && lastFocus.focus();
 }
-$("#mClose").addEventListener("click", closeModal);
+function cancelLibraryPassword() {
+  closeModal(true);
+  activateTab("search");
+}
+$("#mClose").addEventListener("click", () => {
+  const librarySelected = $('.tab[data-tab="lib"]').getAttribute("aria-selected") === "true";
+  if (librarySelected && !state.libraryUnlocked) {
+    cancelLibraryPassword();
+    return;
+  }
+  closeModal();
+});
 $("#overlay").addEventListener("click", (e) => {
   if (e.target.id === "overlay") closeModal();
 });
@@ -739,32 +759,21 @@ async function startCheckout(button) {
 
 /* library / console / monitor */
 function renderLibrary() {
-  $("#libTitle").textContent = `Library : daniyel - gaf. (FULL LEAK) [DIGITAL DOWNLOAD] [320kbps].zip`;
-  $("#trackTable").innerHTML =
-    "<tr><th>#</th><th>Track</th></tr>" +
-    TRACKS.map(
-      (t, i) =>
-        `<tr><td>${String(i + 1).padStart(2, "0")}</td><td>${esc(t[0])}${t[0].endsWith(".") ? "" : "."}mp3</td></tr>`,
-    ).join("") +
-    '<button class="btn" style="margin-top: 15px;" type="button" id="libraryDownload">Download</button>';
-  $("#libraryDownload").addEventListener("click", () => {
-    if (state.loading) {
-      toast("Products are still loading. Try again in a moment.");
-      return;
-    }
-    const album = ITEMS.find(
-      (item) => item.cat === "digital" && /gaf/i.test(item.name),
-    );
-    if (!album) {
-      toast("The digital album is not available.");
-      return;
-    }
-    state.cat = state.price = state.ship = "all";
-    state.sel = album.id;
-    renderAll();
-    activateTab("search");
-    openItem(album.id);
-  });
+  $("#libTitle").textContent = `“Library: gaf the film.mov [dir. by daniyel]”`;
+  $("#libraryVideo").innerHTML = `
+    <div style="width: 100%; max-width: 560px; aspect-ratio: 16 / 9;">
+      <iframe
+        width="560"
+        height="315"
+        src="https://www.youtube.com/embed/buZ_cKKsKmM?si=oazlPdx1S4ZIEzss"
+        title="YouTube video player"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen
+        style="width: 100%; height: 100%;"
+      ></iframe>
+    </div>`;
 }
 const CONSOLE_LINES = [
   "gaf core v1.0.0 starting...",
@@ -776,9 +785,9 @@ const CONSOLE_LINES = [
   { plain: "" },
   { plain: "FOR NOW, IT IS ONLY AVAILABLE HERE." },
   { plain: "" },
-  { plain: "YOU CAN OWN IT IN THESE FORMATS:\nDIGITAL DOWNLOAD, VINYL, CD." },
+  { plain: "YOU CAN OWN IT IN THESE FORMATS:\nDIGITAL DOWNLOAD, CD." },
   { plain: "" },
-  { plain: "THERE ARE ALSO SOME HOODIES." },
+  { plain: "WHILE SUPPLIES LAST." },
   { plain: "" },
   "WARNING: The copyright holder has approved this sharing.",
   "WARNING: The copyright holder is daniyel.",
@@ -809,12 +818,11 @@ const CONSOLE_WORD_COLORS = {
   "DOWNLOAD,": "#6fb8e0",
   "VINYL,": "#d5dde0",
   "CD.": "#3f8fc9",
-  THERE: "#9fd3e6",
-  ARE: "#a4dde6",
-  ALSO: "#9aa7ae",
-  SOME: "#7fc4e8",
-  "HOODIES.": "#c9d1d4",
+  WHILE: "#9aa7ae",
+  SUPPLIES: "#a4dde6",
+  "LAST.": "#9fd3e6",
 };
+
 
 const consoleHTML = (count = CONSOLE_LINES.length) => {
   let stamp = 0;
@@ -839,6 +847,38 @@ function renderConsole() {
   $("#con").innerHTML = consoleHTML();
 }
 
+function openLibraryPasswordPrompt() {
+  openModal(
+    "Library Password",
+    `<form id="libraryPasswordForm">
+      <p>Enter the password to open the Library.</p>
+      <input id="libraryPassword" type="password" autocomplete="current-password"
+        aria-label="Library password" style="width: 180px;" />
+      <p id="libraryPasswordError" style="color: #b00000; min-height: 15px;"></p>
+      <div style="text-align: right;">
+        <button class="btn" id="libraryPasswordCancel" type="button">Cancel</button>
+        <button class="btn" type="submit">Unlock</button>
+      </div>
+    </form>`,
+    () => {
+      $("#libraryPasswordCancel").addEventListener("click", () => {
+        cancelLibraryPassword();
+      });
+      $("#libraryPasswordForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const input = $("#libraryPassword");
+        if (input.value === "1234") {
+          state.libraryUnlocked = true;
+          closeModal();
+          return;
+        }
+        $("#libraryPasswordError").textContent = "Incorrect password.";
+        input.select();
+      });
+    },
+  );
+}
+
 function activateTab(tabName) {
   document.querySelectorAll(".tab").forEach((tab) => {
     tab.setAttribute("aria-selected", tab.dataset.tab === tabName);
@@ -846,6 +886,9 @@ function activateTab(tabName) {
   document.querySelectorAll(".panel").forEach((panel) => {
     panel.hidden = panel.id !== `panel-${tabName}`;
   });
+  if (tabName === "lib" && !state.libraryUnlocked) {
+    openLibraryPasswordPrompt();
+  }
 }
 
 function animateConsoleIntro() {
