@@ -759,7 +759,7 @@ async function startCheckout(button) {
 
 /* library / console / monitor */
 function renderLibrary() {
-  $("#libTitle").textContent = `“Library: gaf the film.mov [dir. by daniyel]”`;
+  $("#libTitle").textContent = "Library: gaf the film.mov [dir. by daniyel]";
   $("#libraryVideo").innerHTML = `
     <div style="width: 100%; max-width: 560px; aspect-ratio: 16 / 9;">
       <iframe
