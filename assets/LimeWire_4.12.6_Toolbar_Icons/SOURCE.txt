@@ -1,0 +1,5 @@
+LimeWire 4.12.6 source archive: https://github.com/Magallanesmapping321/limewire
+Archive: limewire (1).zip
+Asset location: gui/com/limegroup/gnutella/gui/images/
+Original PNGs are unchanged archive bytes. Enlargements are 8x nearest-neighbor with original transparency retained.
+Source archive SHA-256: d3b155de34970c802437d6613ce159e22410cf0d51c7e873ef8a010df6058bd1

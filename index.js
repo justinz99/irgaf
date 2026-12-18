@@ -402,7 +402,7 @@ $("#merchBanner").addEventListener("click", () => {
   state.price = state.ship = "all";
   state.sel = null;
   renderAll();
-  toast("Showing the merch. No refunds on vibes.");
+  toast("Showing Merchandise.");
 });
 
 /* results */
@@ -761,18 +761,19 @@ async function startCheckout(button) {
 function renderLibrary() {
   $("#libTitle").textContent = "Library: gaf the film.mov [dir. by daniyel]";
   $("#libraryVideo").innerHTML = `
-    <div style="width: 100%; max-width: 560px; aspect-ratio: 16 / 9;">
-      <iframe
+    <div style="width: 100%; max-width: 560px;">
+      <video
+        controls
+        playsinline
+        preload="auto"
         width="560"
         height="315"
-        src="https://www.youtube.com/embed/buZ_cKKsKmM?si=oazlPdx1S4ZIEzss"
-        title="YouTube video player"
-        frameborder="0"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        referrerpolicy="strict-origin-when-cross-origin"
-        allowfullscreen
-        style="width: 100%; height: 100%;"
-      ></iframe>
+        aria-label="gaf the film"
+        style="width: 100%; height: 100%; object-fit: contain;"
+      >
+        <source src="assets/gaf._the_film_website_export.mp4" type="video/mp4" />
+        Your browser does not support HTML video.
+      </video>
     </div>`;
 }
 const CONSOLE_LINES = [
@@ -867,7 +868,7 @@ function openLibraryPasswordPrompt() {
       $("#libraryPasswordForm").addEventListener("submit", (event) => {
         event.preventDefault();
         const input = $("#libraryPassword");
-        if (input.value === "1234") {
+        if (input.value === "ireallygaf") {
           state.libraryUnlocked = true;
           closeModal();
           return;
