@@ -294,9 +294,10 @@ const visible = () =>
   ITEMS.filter((i) => FACETS.every((f) => matches(i, f.key, state[f.key])));
 
 function qualityHTML(rating) {
-  const stars = "\u2605";
+  const stars = (n, cls) =>
+    n > 0 ? `<i class="${cls}" style="width:${n * 12 + 1}px"></i>` : "";
   const label = rating ? `${rating} out of 5 stars` : "Not rated";
-  return `<span class="quality" role="img" aria-label="${label}">${stars.repeat(rating)}<em>${stars.repeat(5 - rating)}</em></span>`;
+  return `<span class="quality" role="img" aria-label="${label}">${stars(rating, "on")}${stars(5 - rating, "off")}</span>`;
 }
 
 let toastTimer;
@@ -681,6 +682,7 @@ function renderCart() {
   $("#dlCount").textContent = "Cart" + (n ? ` (${n})` : "");
   $("#dlTotal").textContent = n ? "Total: " + money(total, currencyCode) : "";
   $("#nCart").textContent = n;
+  $("#nCart").dataset.n = n;
   $("#checkoutBtn").disabled = !n;
   $("#clearBtn").disabled = !n;
   $("#cancelBtn").disabled = !state.cart.some((c) => c.key === state.csel);
