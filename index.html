@@ -483,16 +483,24 @@
         white-space: nowrap;
         text-overflow: ellipsis;
       }
-      .quality {
-        color: #f3a900;
-        font-size: 12px;
-        letter-spacing: -1px;
-        text-shadow: 0 0 1px #7a5200;
+      .row .quality {
+        display: flex;
+        padding-right: 0;
       }
-      .quality em {
-        color: #d0d0d0;
-        font-style: normal;
-        text-shadow: none;
+      /* 12px per star; the second layer extends the 4-star strip to 5 */
+      .quality i {
+        flex: none;
+        height: 15.6px; /* original row height */
+        background:
+          url("assets/LimeWire_Icons/04_star.png") 12px 1px no-repeat,
+          url("assets/LimeWire_Icons/04_star.png") 0 1px no-repeat;
+        image-rendering: pixelated;
+      }
+      .quality i.off {
+        filter: grayscale(1) opacity(0.35);
+      }
+      .quality i + i {
+        margin-left: -1px;
       }
       .ficon {
         display: block;
@@ -536,6 +544,20 @@
         width: 26px;
         height: 26px;
         fill: #5a9a1a;
+      }
+      .abtn img.lw {
+        width: 26px;
+        height: 26px;
+        object-fit: none; /* native pixels, never scaled */
+        image-rendering: pixelated;
+      }
+      .abtn img.lw32 {
+        width: 32px;
+        height: 32px;
+        margin: -3px;
+      }
+      .abtn:disabled img.lw {
+        filter: grayscale(1) opacity(0.45);
       }
       .abtn:hover:not(:disabled) {
         border-color: #fff var(--dk) var(--dk) #fff;
@@ -687,35 +709,40 @@
         padding: 3px 4px 1px;
         border-top: 1px solid var(--dk);
       }
-      .sig {
-        display: flex;
-        align-items: flex-end;
-        gap: 1px;
-        height: 12px;
+      .sig,
+      .globe {
+        margin: -1px 0;
+        image-rendering: pixelated;
       }
-      .sig i {
-        width: 3px;
-        background: #3a9a14;
-        border: 1px solid #1b5a08;
+      .sig {
+        width: 34px;
+        height: 20px;
       }
       .globe {
-        width: 14px;
-        height: 14px;
-        border-radius: 50%;
-        background: radial-gradient(circle at 35% 35%, #9cd0ff, #1e5fae);
-        border: 1px solid #123;
+        width: 20px;
+        height: 20px;
       }
       .led {
         display: inline-grid;
         place-items: center;
-        width: 18px;
-        height: 18px;
-        border-radius: 50%;
-        background: radial-gradient(#9aea4a, #2f8a0a);
-        border: 1px solid #1b5a08;
+        width: 26px;
+        height: 20px;
+        margin: -1px 0;
+        padding-right: 2px;
+        background: url("assets/LimeWire_Icons/03-shared-files-zero.png") no-repeat;
+        image-rendering: pixelated;
         color: #fff;
         font-weight: bold;
         font-size: 10px;
+      }
+      .led[data-n="0"] {
+        color: transparent;
+      }
+      /* cart has items: cover the built-in "0" so the real count can show */
+      .led:not([data-n="0"]) {
+        background:
+          linear-gradient(#028902, #028902) 9px 5px / 6px 8px no-repeat,
+          url("assets/LimeWire_Icons/03-shared-files-zero.png") no-repeat;
       }
       .dn {
         color: #2a9a14;
@@ -1244,25 +1271,13 @@
             </div>
             <div class="actions">
               <button class="abtn" id="bDownload" disabled>
-                <svg viewBox="0 0 24 24" fill-rule="evenodd">
-                  <path d="M9 2h6v8h4l-7 9-7-9h4zM4 21h16v2H4z" /></svg
-                ><span>Add to cart</span></button
+                <img class="lw" src="assets/LimeWire_Icons/downloading_large.png" alt="" /><span>Add to cart</span></button
               ><button class="abtn" id="bBrowse" disabled>
-                <svg viewBox="0 0 24 24" fill-rule="evenodd">
-                  <path
-                    d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1 5h2v2h-2zm0 4h2v7h-2z"
-                  /></svg
-                ><span>Browse Host</span></button
+                <img class="lw" src="assets/LimeWire_Icons/browse_large.png" alt="" /><span>Browse Host</span></button
               ><button class="abtn" disabled>
-                <svg viewBox="0 0 24 24" fill-rule="evenodd">
-                  <path
-                    d="M12 2a10 10 0 100 20 10 10 0 000-20zm4.5 12.1l-1.4 1.4L12 13.4l-3.1 3.1-1.4-1.4 3.1-3.1-3.1-3.1 1.4-1.4 3.1 3.1 3.1-3.1 1.4 1.4-3.1 3.1z"
-                  /></svg
-                ><span>Stop Search</span></button
+                <img class="lw" src="assets/LimeWire_Icons/stop_large.png" alt="" /><span>Stop Search</span></button
               ><button class="abtn" id="bJunk" disabled>
-                <svg viewBox="0 0 24 24" fill-rule="evenodd">
-                  <path d="M6 8h12l-1 13H7zM9 3h6l1 2h4v2H4V5h4z" /></svg
-                ><span>Junk</span>
+                <img class="lw lw32" src="assets/LimeWire_Icons/spam_large.png" alt="" /><span>Junk</span>
               </button>
             </div>
             <div class="dlwrap">
@@ -1278,11 +1293,7 @@
               </div>
               <div class="actions dltool">
                 <button class="abtn" id="cancelBtn" disabled>
-                  <svg viewBox="0 0 24 24" fill-rule="evenodd">
-                    <path
-                      d="M12 2a10 10 0 100 20 10 10 0 000-20zm4.5 12.1l-1.4 1.4L12 13.4l-3.1 3.1-1.4-1.4 3.1-3.1-3.1-3.1 1.4-1.4 3.1 3.1 3.1-3.1 1.4 1.4-3.1 3.1z"
-                    /></svg
-                  ><span>Cancel</span></button
+                  <img class="lw" src="assets/LimeWire_Icons/stop_large.png" alt="" /><span>Cancel</span></button
                 ><button class="abtn go" id="checkoutBtn" disabled>
                   <svg viewBox="0 0 24 24" fill-rule="evenodd">
                     <path
@@ -1302,9 +1313,7 @@
                     <path d="M7 4l13 8-13 8z" /></svg
                   ><span>Preview</span></button
                 ><button class="abtn" id="clearBtn" disabled>
-                  <svg viewBox="0 0 24 24" fill-rule="evenodd">
-                    <path d="M3 5h18v3H3zM3 11h12v3H3zM3 17h18v3H3z" /></svg
-                  ><span>Clear Cart</span>
+                  <img class="lw" src="assets/LimeWire_Icons/clear_large.png" alt="" /><span>Clear Cart</span>
                 </button>
               </div>
             </div>
@@ -1426,11 +1435,9 @@
       </section>
 
       <div class="status">
-        <span class="sig"
-          ><i style="height: 4px"></i><i style="height: 7px"></i
-          ><i style="height: 10px"></i><i style="height: 12px"></i></span
-        ><span>Turbo-Charged Connection</span><span class="globe"></span
-        ><span class="led" id="nCart" title="Items in cart">0</span
+        <img class="sig" src="assets/LimeWire_Icons/01-connection-bars.png" alt="" /
+        ><span>Turbo-Charged Connection</span><img class="globe" src="assets/LimeWire_Icons/02-firewall.png" alt="" /
+        ><span class="led" id="nCart" data-n="0" title="Items in cart">0</span
         ><span><b class="dn">&#9660;</b> 0 @ <span id="dnSpeed">0</span> KB/s</span
         ><span><b class="up">&#9650;</b> 0 @ <span id="upSpeed">0</span> KB/s</span
         ><span class="sp"></span
